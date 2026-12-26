@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova — Built lean. Built private.</title>
+
+  <!-- Uploaded Nova logo as favicon -->
+  <link rel="icon" type="image/png" href="assets/novalogo.png" />
+
+  <!-- Typography: Space Grotesk + Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#03050A',
+            midnight: '#070C18',
+            navy: '#0C162B',
+            ice: '#38BDF8',
+            skyline: '#60A5FA',
+            ember: '#EF4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #03050A;
+      color: #F8FAFC;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Multi-layered dark-blue atmospheric glow */
+    .ambient-field {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(64rem 38rem at 15% -8%, rgba(37, 99, 235, 0.28), transparent 62%),
+        radial-gradient(50rem 32rem at 86% 8%, rgba(56, 189, 248, 0.2), transparent 58%),
+        radial-gradient(46rem 28rem at 52% 48%, rgba(29, 78, 216, 0.12), transparent 65%),
+        radial-gradient(44rem 28rem at 80% 92%, rgba(239, 68, 68, 0.06), transparent 65%),
+        #03050A;
+    }
+
+    /* Subtle top scroll progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #2563EB, #38BDF8, #93C5FD);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      transition: width 0.08s linear;
+    }
+
+    /* Refined glassmorphism navigation */
+    .glass-nav {
+      background: rgba(5, 9, 18, 0.72);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Polished glass cards with inner rim + cursor glow */
+    .glass-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(16, 29, 54, 0.64) 0%, rgba(7, 12, 24, 0.78) 100%);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 12px 32px -16px rgba(0, 0, 0, 0.7);
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.34s ease,
+        box-shadow 0.34s ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.18), transparent 62%);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 20px 50px -18px rgba(56, 189, 248, 0.32),
+        0 0 24px -10px rgba(37, 99, 235, 0.35);
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Soft hero text/button glow */
+    .glow-text {
+      text-shadow: 0 0 36px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary {
+      box-shadow:
+        0 0 26px -4px rgba(56, 189, 248, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 34px -2px rgba(56, 189, 248, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    /* Clean horizontal slide-reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.reveal-right {
+      transform: translateX(20px);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Sliding underline for nav links */
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 100%;
+      height: 1.5px;
+      background: linear-gradient(90deg, #38BDF8, #60A5FA);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Product filter pills */
+    .tab-pill {
+      transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tab-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #F8FAFC;
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 18px -6px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Smooth card filtering state */
+    .filter-card {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="font-sans text-white selection:bg-ice selection:text-void">
+
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="ambient-field" aria-hidden="true"></div>
+
+  <!-- 1. Glass Header -->
+  <header class="sticky top-0 z-50 glass-nav">
+    <nav aria-label="Primary Navigation" class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="inline-flex items-center gap-3 group focus:outline-none">
+        <img
+          src="assets/novalogo.png"
+          alt="Nova logo"
+          class="w-9 h-9 rounded-xl object-cover border border-white/15 shadow-lg shadow-sky-500/15 transition-transform duration-300 group-hover:scale-105"
+        />
+        <span class="font-display text-lg font-bold tracking-tight text-white">Nova</span>
+      </a>
+
+      <div class="flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#products" class="nav-link hover:text-white transition-colors">Products</a>
+        <a href="#platforms" class="nav-link hover:text-white transition-colors">Platforms</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Hero Section -->
+    <section class="relative max-w-6xl mx-auto px-5 sm:px-8 pt-20 pb-24 sm:pt-28 sm:pb-32">
+      <!-- Local hero halo glow -->
+      <div aria-hidden="true" class="pointer-events-none absolute left-1/4 top-10 w-80 h-80 rounded-full bg-sky-500/15 blur-[110px]"></div>
+
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left copy -->
+        <div class="lg:col-span-7 reveal">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-ice mb-5">
+            India &mdash; Cross-Platform Suite
+          </p>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.03] text-white">
+            Fast apps that respect your
+            <span class="text-skyline glow-text">hardware</span>
+            and
+            <span class="text-ember">privacy.</span>
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-slate-300/90 max-w-xl leading-relaxed">
+            Engineered for everyday machines—encrypted workflows, native speed across desktop and mobile, and zero bloat.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              href="#products"
+              class="btn-primary px-6 py-3 rounded-xl bg-ice hover:bg-skyline text-void font-semibold text-sm"
+            >
+              Explore Products
+            </a>
+            <a
+              href="#platforms"
+              class="px-6 py-3 rounded-xl glass-card text-white font-semibold text-sm hover:text-ice"
+            >
+              All 6 Platforms
+            </a>
+          </div>
+        </div>
+
+        <!-- Right interactive glass console card -->
+        <div class="lg:col-span-5 reveal reveal-right">
+          <div class="glass-card rounded-2xl p-6 sm:p-7" data-spotlight>
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+              <div class="flex items-center gap-2.5">
+                <img src="assets/novalogo.png" alt="Nova mark" class="w-7 h-7 rounded-lg object-cover border border-white/10" />
+                <span class="font-mono text-xs font-medium text-slate-300">nova.stack</span>
+              </div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-ice">v2026</span>
+            </div>
+
+            <div class="mt-5 space-y-2.5 font-mono text-xs sm:text-sm">
+              <div class="flex items-center justify-between py-2.5 px-3 rounded-lg bg-white/[0.03] border border-white/5 hover:border-ice/30 transition-colors">
+                <span class="text-white font-medium">NovaPulse</span>
+                <span class="text-ice">In Progress</span>
+              </div>
+              <div class="flex items-center justify-between py-2.5 px-3 rounded-lg bg-white/[0.03] border border-white/5 hover:border-ice/30 transition-colors">
+                <span class="text-white font-medium">NovaShot</span>
+                <span class="text-ice">In Progress</span>
+              </div>
+              <div class="flex items-center justify-between py-2.5 px-3 rounded-lg bg-white/[0.02] border border-white/5 hover:border-white/15 transition-colors">
+                <span class="text-slate-300">NovaDrive</span>
+                <span class="text-slate-400">Planned</span>
+              </div>
+              <div class="flex items-center justify-between py-2.5 px-3 rounded-lg bg-white/[0.02] border border-white/5 hover:border-white/15 transition-colors">
+                <span class="text-slate-300">Neon AI</span>
+                <span class="text-slate-400">Planned</span>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+              <span>Desktop + Mobile</span>
+              <span class="font-mono text-ember font-medium">Encrypted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Products Section -->
+    <section id="products" class="max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-ice mb-2">Products</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            The Nova lineup
+          </h2>
+        </div>
+
+        <!-- Interactive Filter Tabs -->
+        <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-navy/70 border border-white/10 backdrop-blur-md self-start">
+          <button type="button" data-filter="all" class="tab-pill active px-3.5 py-1.5 rounded-lg text-xs font-mono border border-transparent text-slate-300">
+            All
+          </button>
+          <button type="button" data-filter="active" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-mono border border-transparent text-slate-300">
+            In Progress
+          </button>
+          <button type="button" data-filter="next" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-mono border border-transparent text-slate-300">
+            Planned
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- NovaPulse -->
+        <article data-status="active" class="glass-card filter-card rounded-2xl p-7 flex flex-col justify-between reveal" data-spotlight>
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-display text-2xl font-bold text-white">NovaPulse</h3>
+              <span class="font-mono text-xs uppercase tracking-wider text-ice">In Progress</span>
+            </div>
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Lightweight, floating system-monitor and AI command widget built for Windows, macOS, Linux, Android, and iOS.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Desktop + Mobile</span>
+            <span class="text-white">Low overhead</span>
+          </div>
+        </article>
+
+        <!-- NovaShot -->
+        <article data-status="active" class="glass-card filter-card rounded-2xl p-7 flex flex-col justify-between reveal reveal-right" data-spotlight>
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-display text-2xl font-bold text-white">NovaShot</h3>
+              <span class="font-mono text-xs uppercase tracking-wider text-ice">In Progress</span>
+            </div>
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              AI-powered editing and VFX software engineered to run smoothly on low-end devices.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-400">Video + VFX</span>
+            <a
+              href="novashot.html"
+              class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-white hover:text-ice transition-colors group"
+            >
+              <span>Visit NovaShot</span>
+              <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- NovaDrive -->
+        <article data-status="next" class="glass-card filter-card rounded-2xl p-7 flex flex-col justify-between reveal" data-spotlight>
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-display text-2xl font-bold text-white">NovaDrive</h3>
+              <span class="font-mono text-xs uppercase tracking-wider text-slate-400">Planned</span>
+            </div>
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Private, encrypted cloud storage built in India for clean, fast everyday file sync.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Storage</span>
+            <span class="text-white">End-to-end encrypted</span>
+          </div>
+        </article>
+
+        <!-- Neon AI -->
+        <article data-status="next" class="glass-card filter-card rounded-2xl p-7 flex flex-col justify-between reveal reveal-right" data-spotlight>
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-display text-2xl font-bold text-white">Neon AI</h3>
+              <span class="font-mono text-xs uppercase tracking-wider text-slate-400">Planned</span>
+            </div>
+            <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Fast, private intelligence designed to slot directly into your daily desktop and mobile workflows.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Intelligence</span>
+            <span class="text-white">Private by default</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Platforms Section (Desktop + Mobile) -->
+    <section id="platforms" class="max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
+      <div class="max-w-2xl mb-10 reveal">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ice mb-2">Platforms</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          Built for desktop, mobile, and <span class="text-skyline glow-text">MintBug OS.</span>
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-300/85 leading-relaxed">
+          Dedicated native apps for Windows, macOS, Linux, Android, and iOS—with first-class MintBug OS support.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ice">Desktop</span>
+            <span class="font-mono text-[11px] text-slate-500">x64 / ARM</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">Windows</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Lightweight native package with encrypted local handling and low RAM usage.
+          </p>
+        </article>
+
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ice">Desktop</span>
+            <span class="font-mono text-[11px] text-slate-500">Universal</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">macOS</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Fast, quiet footprint tuned for Apple silicon and Intel Macs.
+          </p>
+        </article>
+
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ice">Desktop</span>
+            <span class="font-mono text-[11px] text-slate-500">.deb / AppImage</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">Linux</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Clean builds that keep your system lean and your data private.
+          </p>
+        </article>
+
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ice">Mobile</span>
+            <span class="font-mono text-[11px] text-slate-500">APK / Play</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">Android</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Dedicated companion app built for quick sync, alerts, and encrypted control.
+          </p>
+        </article>
+
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ice">Mobile</span>
+            <span class="font-mono text-[11px] text-slate-500">App Store</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">iOS</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Smooth native mobile experience with local-first pairing to your desktop.
+          </p>
+        </article>
+
+        <article class="glass-card rounded-2xl p-6 reveal" data-spotlight>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-ember">Featured</span>
+            <span class="font-mono text-[11px] text-slate-500">Native</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white mt-2.5">MintBug OS</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            First-class integration built right into the MintBug ecosystem.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Footer -->
+  <footer class="border-t border-white/10 bg-midnight/75 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col gap-6 text-xs sm:text-sm text-slate-400">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img src="assets/novalogo.png" alt="Nova logo" class="w-6 h-6 rounded-md object-cover border border-white/10" />
+          <span class="font-display font-semibold text-white">&copy; Nova 2026</span>
+          <span>&bull;</span>
+          <span>Based in India</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="mailto:nova.in.dev@gmail.com"
+            class="glass-card inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs text-white hover:text-ice"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5Z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="m3 8 9 6.5L21 8"/>
+            </svg>
+            <span>nova.in.dev@gmail.com</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/@nova-in-u1e"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="glass-card inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs text-white hover:text-ice"
+          >
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>YouTube</span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/nova.in.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="glass-card inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs text-white hover:text-ice"
+          >
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+            <span>Instagram</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+        <div>
+          In Collaboration With: MintBug OS - Gentix Science &bull; Mendalto
+        </div>
+        <div>
+          Website Built And Hosted By Nova Ltd.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Scripts: Scroll Progress, Cursor Spotlight, Slide Reveal & Product Filter -->
+  <script>
+    // Top scroll progress bar
+    const progressBar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    // Cursor-following light-blue spotlight on glass cards
+    document.querySelectorAll('[data-spotlight]').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Horizontal slide reveal on scroll
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Product filter tabs with smooth slide/fade transition
+    const buttons = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('#product-grid article');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        cards.forEach((card) => {
+          const show = filter === 'all' || card.dataset.status === filter;
+          if (show) {
+            card.classList.remove('hidden');
+            requestAnimationFrame(() => {
+              card.style.opacity = '1';
+              card.style.transform = 'translateX(0)';
+            });
+          } else {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(-12px)';
+            setTimeout(() => card.classList.add('hidden'), 180);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
